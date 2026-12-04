@@ -1,0 +1,29 @@
+==================================================
+30 DAYS OF PRODUCTION GENAI — LEARNING LOG
+==================================================
+
+--------------------------------------------------
+DAY 1: Cosine Similarity & Mini Semantic Search
+Date: 04-12-2026
+Folder: day-01/cosine_search.py
+--------------------------------------------------
+1. Objective:
+   - Understand how vector search works under the hood before using libraries like FAISS, Pinecone, or LangChain.
+
+2. Core Concept:
+   - Embeddings convert text into numerical vectors that capture semantic meaning.
+   - Instead of keyword matching, semantic search compares vector directions using Cosine Similarity:
+     cos(A, B) = (A . B) / (||A|| * ||B||)
+   - Why Cosine Similarity over Euclidean distance?
+     It measures the angle between vectors, not magnitude. Two documents on the same topic with different lengths still point in the same direction.
+
+3. What I Built:
+   - Implemented cosine_similarity() and semantic_search() in pure NumPy.
+   - Added 1e-10 in the denominator to prevent division-by-zero errors.
+   - Tested a query vector ("deploying ML pipelines") against 3 toy document vectors (mlops, fintech, recipe).
+
+4. Output / Result:
+   - Top Matches: [('doc_1_mlops', 0.9924), ('doc_2_fintech', 0.6468)]
+
+5. Key Takeaway:
+   - Core RAG retrieval is fundamentally linear algebra (dot product + normalization). Understanding this makes debugging retrieval issues much easier later.
