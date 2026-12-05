@@ -26,4 +26,24 @@ Folder: day-01/cosine_search.py
    - Top Matches: [('doc_1_mlops', 0.9924), ('doc_2_fintech', 0.6468)]
 
 5. Key Takeaway:
-   - Core RAG retrieval is fundamentally linear algebra (dot product + normalization). Understanding this makes debugging retrieval issues much easier later.
+   - Core RAG retrieval is fundamentally linear algebra (dot product + normalization). Understanding this makes debugging retrieval issues much easier l
+   ater.
+   --------------------------------------------------
+DAY 2: BPE Tokenization & LLM Cost Calculator
+Date: 05-12-2026
+Folder: day-02/token_cost_calculator.py
+--------------------------------------------------
+1. Objective:
+   - Understand how LLMs split text into tokens (Byte-Pair Encoding) and how formatting affects context limits and API costs.
+
+2. Core Concept:
+   - LLMs do not read words or characters—they process subword chunks called tokens.
+   - Rule of thumb for English is ~4 chars/token, but JSON syntax (braces, quotes, keys) and code symbols fragment into far more tokens.
+   - Tokenization directly impacts: (a) context window limits, (b) RAG chunk sizing, and (c) production API spend.
+
+3. What I Built:
+   - Built a token analyzer and 10k-call cost estimator using OpenAI's tiktoken (o200k_base).
+   - Compared token density (chars/token) across Plain English, JSON payloads, and Python code.
+
+4. Key Takeaway:
+   - Always measure chunk sizes in tokens (not characters or words) when building RAG pipelines, and trim unnecessary JSON keys/whitespace in prompts to cut latency and cost.
