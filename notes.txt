@@ -47,3 +47,22 @@ Folder: day-02/token_cost_calculator.py
 
 4. Key Takeaway:
    - Always measure chunk sizes in tokens (not characters or words) when building RAG pipelines, and trim unnecessary JSON keys/whitespace in prompts to cut latency and cost.
+--------------------------------------------------
+DAY 3: Structured Outputs & Schema Validation (Pydantic)
+Date: 06-12-2026
+Folder: day-03/structured_output.py
+--------------------------------------------------
+1. Objective:
+   - Enforce strict, type-safe JSON outputs from LLMs so downstream code never breaks on unpredictable text.
+
+2. Core Concept:
+   - Prompting an LLM to "reply in JSON" is fragile—models can invent invalid enum values, miss fields, or return out-of-range numbers.
+   - Pydantic validates raw JSON against a strict Python schema (Literal types, string length limits, numeric bounds).
+   - In production, a ValidationError is used to automatically trigger a self-correction retry loop with the LLM.
+
+3. What I Built:
+   - Defined a BugTriageReport Pydantic model with Literal severity levels, min/max lengths, and a [0.0, 1.0] confidence range.
+   - Tested both a valid LLM JSON response and a hallucinated response to verify automatic error catching.
+
+4. Key Takeaway:
+   - Never trust raw LLM output in production. Treat LLM responses like untrusted external API data—always validate at the boundary.
