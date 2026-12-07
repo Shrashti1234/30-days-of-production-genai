@@ -66,3 +66,22 @@ Folder: day-03/structured_output.py
 
 4. Key Takeaway:
    - Never trust raw LLM output in production. Treat LLM responses like untrusted external API data—always validate at the boundary.
+   --------------------------------------------------
+DAY 4: Document Chunking Shootout (Fixed vs. Token-Aware)
+Date: 07-12-2026
+Folder: day-04/chunking_shootout.py
+--------------------------------------------------
+1. Objective:
+   - Compare naive fixed-character chunking against token-aware, sentence-boundary chunking with overlap for RAG ingestion.
+
+2. Core Concept:
+   - Garbage chunks = garbage retrieval. Even the best embedding model fails if a chunk cuts off a key fact or negation mid-sentence.
+   - Measuring chunk budgets in tokens (using tiktoken) instead of characters prevents silent truncation against model context limits.
+   - Sentence overlap carries context across chunk boundaries so related ideas don't lose meaning when retrieved independently.
+
+3. What I Built:
+   - Implemented fixed_char_chunker() and token_aware_sentence_chunker() in pure Python + tiktoken.
+   - Ran both on the same technical paragraph and logged token counts per chunk side by side.
+
+4. Key Takeaway:
+   - Never default to blind character splitting in production RAG. Always respect natural text boundaries, enforce token budgets, and evaluate chunk sizes against real retrieval queries.
