@@ -85,3 +85,24 @@ Folder: day-04/chunking_shootout.py
 
 4. Key Takeaway:
    - Never default to blind character splitting in production RAG. Always respect natural text boundaries, enforce token budgets, and evaluate chunk sizes against real retrieval queries.
+
+--------------------------------------------------
+DAY 5: Local Embeddings + FAISS On-Call Triage CLI
+Date: 08-12-2026
+Folder: day-05/incident_search_demo.py
+--------------------------------------------------
+1. Objective:
+   - Build a realistic local semantic search CLI over a markdown DevOps incident runbook using FAISS, benchmark it fairly against Day 1 NumPy, and test where dense embeddings fail.
+
+2. Core Concept:
+   - L2-normalizing dense embeddings (all-MiniLM-L6-v2, 384-d) allows FAISS IndexFlatIP (Inner Product) to compute exact Cosine Similarity at C++ speed and persist the index to disk (runbook.faiss).
+   - Fair latency benchmarking requires a warm-up pass (to remove one-time C++ thread-pool cold-start overhead) and averaging across multiple queries.
+   - Dense embeddings excel at semantic intent ("API slow during traffic spikes" -> Redis eviction), but struggle with rare exact string tokens like error codes (PG-53300).
+
+3. What I Built:
+   - Created a shared data/incident_runbook.md knowledge base (reused across upcoming RAG, Hybrid Search, and Eval days).
+   - Built an interactive Rich CLI triage tool persisted with FAISS on disk.
+   - Benchmarked Pure NumPy vs. FAISS IndexFlatIP across 50,000 x 384-d vectors (warmed up, averaged over 20 queries).
+
+4. Key Takeaway:
+   - Dense vector search + FAISS gives fast semantic retrieval at $0 API cost, but production technical search requires Hybrid Search (BM25 + Vector) to catch exact error codes reliably.
