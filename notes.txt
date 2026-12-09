@@ -106,3 +106,23 @@ Folder: day-05/incident_search_demo.py
 
 4. Key Takeaway:
    - Dense vector search + FAISS gives fast semantic retrieval at $0 API cost, but production technical search requires Hybrid Search (BM25 + Vector) to catch exact error codes reliably.
+--------------------------------------------------
+DAY 6: Minimal RAG Pipeline from Scratch (No LangChain)
+Date: 09-12-2026
+Folder: day-06/rag_from_scratch.py
+--------------------------------------------------
+1. Objective:
+   - Build a complete Retrieve -> Augment -> Generate pipeline from scratch by wiring Day 5's persisted FAISS index directly to an LLM (Gemini 2.5 Flash) without orchestration frameworks.
+
+2. Core Concept:
+   - RAG is fundamentally 3 steps: (1) embed query & retrieve top-k chunks, (2) inject grounded context with strict citation instructions, (3) generate answer.
+   - Pre-LLM Confidence Guardrail: Checking the top cosine similarity score against a threshold (MIN_SCORE = 0.35) lets the pipeline abstain on out-of-scope queries BEFORE spending LLM tokens.
+   - Tracking retrieval latency, generation latency, and prompt tokens (tiktoken) makes cost and latency bottlenecks visible from day one.
+
+3. What I Built:
+   - Reused data/incident_runbook.md and day-05/runbook.faiss in a ~90-line pure Python RAG pipeline.
+   - Ran a side-by-side comparison of Raw LLM vs. Grounded RAG on an API latency incident.
+   - Verified the similarity-threshold guardrail blocks an out-of-scope query ("reset Slack password") with 0 LLM tokens spent.
+
+4. Key Takeaway:
+   - You don't need heavy frameworks to build clean RAG. Building it from scratch makes guardrails (abstention thresholds), prompt token budgets, and latency profiling trivial to control.
