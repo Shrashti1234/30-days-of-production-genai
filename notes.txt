@@ -106,6 +106,7 @@ Folder: day-05/incident_search_demo.py
 
 4. Key Takeaway:
    - Dense vector search + FAISS gives fast semantic retrieval at $0 API cost, but production technical search requires Hybrid Search (BM25 + Vector) to catch exact error codes reliably.
+
 --------------------------------------------------
 DAY 6: Minimal RAG Pipeline from Scratch (No LangChain)
 Date: 09-12-2026
@@ -126,3 +127,23 @@ Folder: day-06/rag_from_scratch.py
 
 4. Key Takeaway:
    - You don't need heavy frameworks to build clean RAG. Building it from scratch makes guardrails (abstention thresholds), prompt token budgets, and latency profiling trivial to control.
+--------------------------------------------------
+DAY 8: Hybrid Search (BM25 + FAISS + Reciprocal Rank Fusion)
+Date: 12-12-2026
+Folder: day-08/hybrid_search_rrf.py
+--------------------------------------------------
+1. Objective:
+   - Fix the Day 5 retrieval bottleneck where dense vectors struggled on exact error codes (PG-53300, ERR_504_TIMEOUT) by combining BM25 keyword search with FAISS vector search via Reciprocal Rank Fusion (RRF).
+
+2. Core Concept:
+   - BM25 excels at exact lexical matches (error codes, IDs, SKUs) but fails when queries use synonyms/paraphrasing with zero overlapping words.
+   - Dense Vector Search (FAISS) excels at semantic paraphrasing but loses precision on rare exact identifiers.
+   - Reciprocal Rank Fusion (RRF) merges ranked lists using RRF(d) = sum(1 / (k + rank_i(d))) with k=60, avoiding raw score normalization issues between unbounded BM25 scores and [0,1] cosine scores.
+   - Critical implementation detail: filter out 0-score BM25 docs before fusing, and preserve hyphens/underscores in tokenization so error codes aren't split apart.
+
+3. What I Built:
+   - Built a 3-way retrieval benchmark (BM25 Only vs. FAISS Only vs. Hybrid RRF) over data/incident_runbook.md and day-05/runbook.faiss.
+   - Tested 6 queries spanning semantic paraphrases, exact error codes, and mixed queries.
+
+4. Key Takeaway:
+   - Neither keyword search nor vector search wins alone in production. Hybrid Search with RRF combines the strengths of both in ~10 lines of code with almost zero latency overhead.
