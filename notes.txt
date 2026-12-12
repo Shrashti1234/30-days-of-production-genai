@@ -147,3 +147,25 @@ Folder: day-08/hybrid_search_rrf.py
 
 4. Key Takeaway:
    - Neither keyword search nor vector search wins alone in production. Hybrid Search with RRF combines the strengths of both in ~10 lines of code with almost zero latency overhead.
+--------------------------------------------------
+DAY 9: Two-Stage Retrieval — Cross-Encoder Reranking
+Date: 12-12-2026
+Folder: day-09/cross_encoder_reranker.py
+--------------------------------------------------
+1. Objective:
+   - Add a local Cross-Encoder reranker (cross-encoder/ms-marco-MiniLM-L-6-v2) on top of Day 8's Hybrid Search (BM25 + FAISS RRF) to resolve keyword traps, negation, and noisy Top-K rankings.
+
+2. Core Concept:
+   - Bi-Encoders (FAISS) encode query and document independently — fast for large-scale recall, but miss fine-grained token interactions.
+   - Cross-Encoders encode (query, document) pairs jointly with full self-attention — too slow to scan an entire corpus, so production RAG uses Two-Stage Retrieval:
+     Stage 1 (Recall): Fast Hybrid Search pulls Top-K candidates.
+     Stage 2 (Precision): Cross-Encoder rescores only the Top-K candidates.
+   - Bonus benefit: RRF scores are tightly clustered (hard to threshold), whereas Cross-Encoder logits create a sharp separation between relevant hits (> 0) and irrelevant noise (< 0).
+
+3. What I Built:
+   - Built a 2-stage retrieval pipeline over data/incident_runbook.md and day-05/runbook.faiss.
+   - Benchmarked Stage 1 (Hybrid RRF) vs. Stage 2 (+ Cross-Encoder) on 5 hard queries featuring negation, overlapping service names, and keyword traps.
+   - Tracked Top-1 Accuracy, Mean Reciprocal Rank (MRR), signal-to-noise margin, and added latency (ms) after a warm-up pass.
+
+4. Key Takeaway:
+   - Reranking trades a small, predictable latency cost for a major jump in retrieval precision and noise filtering — keeping irrelevant chunks out of the LLM context window.
