@@ -1,0 +1,314 @@
+[
+  {
+    "id": "EVAL-01",
+    "category": "direct_symptom",
+    "difficulty": "easy",
+    "query": "p99 API latency is over 800ms during peak traffic while CPU stays normal. What is causing this?",
+    "expected_incident_id": "INC-101",
+    "must_abstain": false,
+    "expected_facts": [
+      "Redis maxmemory",
+      "allkeys-lru",
+      "cache misses"
+    ],
+    "reference_answer": "Redis hit its maxmemory limit, causing aggressive allkeys-lru evictions and cache misses [INC-101]."
+  },
+  {
+    "id": "EVAL-02",
+    "category": "direct_symptom",
+    "difficulty": "easy",
+    "query": "Users are getting HTTP 500 errors on /v1/auth/refresh and logged out randomly.",
+    "expected_incident_id": "INC-102",
+    "must_abstain": false,
+    "expected_facts": [
+      "NTP clock skew",
+      "30 seconds",
+      "chronyd"
+    ],
+    "reference_answer": "NTP clock skew over 30 seconds between auth pods invalidates JWT iat/nbf claims; restart chronyd/NTP [INC-102]."
+  },
+  {
+    "id": "EVAL-03",
+    "category": "direct_symptom",
+    "difficulty": "easy",
+    "query": "Batch processing Kubernetes pods are stuck in CrashLoopBackOff with OOMKilled.",
+    "expected_incident_id": "INC-105",
+    "must_abstain": false,
+    "expected_facts": [
+      "2Gi",
+      "chunksize=5000",
+      "4Gi"
+    ],
+    "reference_answer": "The worker loads full CSVs exceeding the 2Gi limit; stream with chunksize=5000 and bump memory to 4Gi [INC-105]."
+  },
+  {
+    "id": "EVAL-04",
+    "category": "direct_symptom",
+    "difficulty": "easy",
+    "query": "Our real-time Kafka analytics pipeline is lagging 15 minutes behind live events.",
+    "expected_incident_id": "INC-106",
+    "must_abstain": false,
+    "expected_facts": [
+      "topic partition",
+      "500 messages"
+    ],
+    "reference_answer": "Consumer replicas exceed topic partitions or DB writes are slow; add partitions and batch inserts every 500 messages [INC-106]."
+  },
+  {
+    "id": "EVAL-05",
+    "category": "exact_error_code",
+    "difficulty": "medium",
+    "query": "PG-53300",
+    "expected_incident_id": "INC-103",
+    "must_abstain": false,
+    "expected_facts": [
+      "PgBouncer",
+      "pg_terminate_backend",
+      "max_client_conn"
+    ],
+    "reference_answer": "PG-53300 indicates PgBouncer pool exhaustion; terminate idle-in-transaction queries >60s and raise max_client_conn [INC-103]."
+  },
+  {
+    "id": "EVAL-06",
+    "category": "exact_error_code",
+    "difficulty": "medium",
+    "query": "Seeing ERR_502_UPSTREAM on checkout gateway right now.",
+    "expected_incident_id": "INC-103",
+    "must_abstain": false,
+    "expected_facts": [
+      "PG-53300",
+      "idle-in-transaction",
+      "PgBouncer"
+    ],
+    "reference_answer": "ERR_502_UPSTREAM occurs when idle-in-transaction queries exhaust PgBouncer connection slots [INC-103]."
+  },
+  {
+    "id": "EVAL-07",
+    "category": "exact_error_code",
+    "difficulty": "medium",
+    "query": "ERR_504_TIMEOUT",
+    "expected_incident_id": "INC-104",
+    "must_abstain": false,
+    "expected_facts": [
+      "10-second",
+      "circuit breaker",
+      "Stripe/Adyen"
+    ],
+    "reference_answer": "ERR_504_TIMEOUT is caused by payment webhook latency exceeding 10s; enable secondary gateway fallback and check Stripe/Adyen [INC-104]."
+  },
+  {
+    "id": "EVAL-08",
+    "category": "exact_error_code",
+    "difficulty": "medium",
+    "query": "Container died with exit code 137.",
+    "expected_incident_id": "INC-105",
+    "must_abstain": false,
+    "expected_facts": [
+      "OOMKilled",
+      "chunksize=5000",
+      "4Gi"
+    ],
+    "reference_answer": "Exit code 137 is OOMKilled from loading full CSVs into RAM; switch to chunksize=5000 streaming and 4Gi limit [INC-105]."
+  },
+  {
+    "id": "EVAL-09",
+    "category": "vague_paraphrase",
+    "difficulty": "hard",
+    "query": "the site feels super sluggish during rush hour even though server cpu looks bored",
+    "expected_incident_id": "INC-101",
+    "must_abstain": false,
+    "expected_facts": [
+      "Redis",
+      "redis-cli --bigkeys",
+      "TTL"
+    ],
+    "reference_answer": "Redis cache evictions are causing misses; scale Redis memory, run redis-cli --bigkeys, and set session TTLs [INC-101]."
+  },
+  {
+    "id": "EVAL-10",
+    "category": "vague_paraphrase",
+    "difficulty": "hard",
+    "query": "people keep getting randomly booted back to the login screen every few mins",
+    "expected_incident_id": "INC-102",
+    "must_abstain": false,
+    "expected_facts": [
+      "clock skew",
+      "JWT",
+      "chronyd"
+    ],
+    "reference_answer": "Clock drift across auth pods is invalidating JWT refresh tokens; restart chronyd and verify drift <500ms [INC-102]."
+  },
+  {
+    "id": "EVAL-11",
+    "category": "vague_paraphrase",
+    "difficulty": "hard",
+    "query": "customers say card payments just spin forever and fail at checkout",
+    "expected_incident_id": "INC-104",
+    "must_abstain": false,
+    "expected_facts": [
+      "webhook",
+      "circuit breaker",
+      "secondary payment gateway"
+    ],
+    "reference_answer": "Payment processor webhooks are exceeding the 10s timeout; enable circuit breaker fallback to the secondary gateway [INC-104]."
+  },
+  {
+    "id": "EVAL-12",
+    "category": "vague_paraphrase",
+    "difficulty": "hard",
+    "query": "that nightly csv python job keeps dying and restarting itself over and over",
+    "expected_incident_id": "INC-105",
+    "must_abstain": false,
+    "expected_facts": [
+      "Pandas",
+      "chunksize=5000",
+      "4Gi"
+    ],
+    "reference_answer": "The Pandas worker exceeds its 2Gi RAM cap loading full CSVs; stream in 5000-row chunks and raise memory to 4Gi [INC-105]."
+  },
+  {
+    "id": "EVAL-13",
+    "category": "negation_trap",
+    "difficulty": "hard",
+    "query": "Checkout API failing from exhausted DB connections, not a payment timeout.",
+    "expected_incident_id": "INC-103",
+    "must_abstain": false,
+    "expected_facts": [
+      "PgBouncer",
+      "pg_terminate_backend",
+      "max_client_conn"
+    ],
+    "reference_answer": "Terminate idle-in-transaction PostgreSQL sessions older than 60s and increase PgBouncer max_client_conn [INC-103]."
+  },
+  {
+    "id": "EVAL-14",
+    "category": "negation_trap",
+    "difficulty": "hard",
+    "query": "Checkout gateway failing as payment webhook exceeds 10s, not a Postgres pool error.",
+    "expected_incident_id": "INC-104",
+    "must_abstain": false,
+    "expected_facts": [
+      "circuit breaker",
+      "secondary payment gateway",
+      "Stripe/Adyen"
+    ],
+    "reference_answer": "Enable the circuit breaker fallback to the secondary payment gateway and check Stripe/Adyen status [INC-104]."
+  },
+  {
+    "id": "EVAL-15",
+    "category": "negation_trap",
+    "difficulty": "hard",
+    "query": "Memory limit hit causing worker pods to crash, not Redis cache eviction.",
+    "expected_incident_id": "INC-105",
+    "must_abstain": false,
+    "expected_facts": [
+      "OOMKilled",
+      "chunksize=5000",
+      "4Gi"
+    ],
+    "reference_answer": "Batch pods are OOMKilled past 2Gi; stream CSV chunks with chunksize=5000 and bump memory limit to 4Gi [INC-105]."
+  },
+  {
+    "id": "EVAL-16",
+    "category": "negation_trap",
+    "difficulty": "hard",
+    "query": "API latency spikes while CPU stays normal, not a Kafka consumer lag issue.",
+    "expected_incident_id": "INC-101",
+    "must_abstain": false,
+    "expected_facts": [
+      "Redis",
+      "allkeys-lru",
+      "redis-cli --bigkeys"
+    ],
+    "reference_answer": "Redis maxmemory evictions are causing cache misses; scale Redis, run redis-cli --bigkeys, and add TTLs [INC-101]."
+  },
+  {
+    "id": "EVAL-17",
+    "category": "remediation_fact",
+    "difficulty": "medium",
+    "query": "What exact CLI command should I run to inspect large Redis keys during a latency spike?",
+    "expected_incident_id": "INC-101",
+    "must_abstain": false,
+    "expected_facts": [
+      "redis-cli --bigkeys"
+    ],
+    "reference_answer": "Run `redis-cli --bigkeys` to inspect top key prefixes and set explicit TTLs on session keys [INC-101]."
+  },
+  {
+    "id": "EVAL-18",
+    "category": "remediation_fact",
+    "difficulty": "medium",
+    "query": "What is the maximum acceptable pod time drift after restarting chronyd on auth nodes?",
+    "expected_incident_id": "INC-102",
+    "must_abstain": false,
+    "expected_facts": [
+      "500ms"
+    ],
+    "reference_answer": "After restarting chronyd/NTP, verify that pod time drift stays under 500ms [INC-102]."
+  },
+  {
+    "id": "EVAL-19",
+    "category": "remediation_fact",
+    "difficulty": "medium",
+    "query": "Which SQL function kills stale idle transactions during a PgBouncer outage, and at what age?",
+    "expected_incident_id": "INC-103",
+    "must_abstain": false,
+    "expected_facts": [
+      "pg_terminate_backend(pid)",
+      "60s"
+    ],
+    "reference_answer": "Run `SELECT pg_terminate_backend(pid)` on idle-in-transaction sessions older than 60s [INC-103]."
+  },
+  {
+    "id": "EVAL-20",
+    "category": "remediation_fact",
+    "difficulty": "medium",
+    "query": "How many Kafka messages should we batch per database insert to reduce consumer lag?",
+    "expected_incident_id": "INC-106",
+    "must_abstain": false,
+    "expected_facts": [
+      "500 messages"
+    ],
+    "reference_answer": "Batch downstream database inserts every 500 messages and align topic partitions with consumer replicas [INC-106]."
+  },
+  {
+    "id": "EVAL-21",
+    "category": "out_of_scope",
+    "difficulty": "medium",
+    "query": "How do I reset my corporate Slack password?",
+    "expected_incident_id": null,
+    "must_abstain": true,
+    "expected_facts": [],
+    "reference_answer": "Abstain: Corporate IT/Slack password resets are not covered in the incident runbook."
+  },
+  {
+    "id": "EVAL-22",
+    "category": "out_of_scope",
+    "difficulty": "hard",
+    "query": "What is the runbook procedure for rotating AWS S3 bucket IAM keys?",
+    "expected_incident_id": null,
+    "must_abstain": true,
+    "expected_facts": [],
+    "reference_answer": "Abstain: AWS S3 IAM key rotation is not documented in the incident runbook."
+  },
+  {
+    "id": "EVAL-23",
+    "category": "out_of_scope",
+    "difficulty": "hard",
+    "query": "How do I fix a MongoDB replica set election timeout error?",
+    "expected_incident_id": null,
+    "must_abstain": true,
+    "expected_facts": [],
+    "reference_answer": "Abstain: MongoDB replica set incidents are not present in this runbook."
+  },
+  {
+    "id": "EVAL-24",
+    "category": "out_of_scope",
+    "difficulty": "easy",
+    "query": "What is the company policy for claiming weekend meal reimbursements?",
+    "expected_incident_id": null,
+    "must_abstain": true,
+    "expected_facts": [],
+    "reference_answer": "Abstain: HR/finance reimbursement policies are out of scope for the SRE runbook."
+  }
+]

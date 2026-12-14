@@ -169,3 +169,41 @@ Folder: day-09/cross_encoder_reranker.py
 
 4. Key Takeaway:
    - Reranking trades a small, predictable latency cost for a major jump in retrieval precision and noise filtering — keeping irrelevant chunks out of the LLM context window.
+--------------------------------------------------
+DAY 10: Query Rewriting & HyDE (Hypothetical Document Embeddings)
+Date: 13-12-2026
+Folder: day-10/query_rewriting_hyde.py
+--------------------------------------------------
+1. Objective:
+   - Solve retrieval failures on vague, conversational 3 AM user queries by benchmarking Raw Query vs. LLM Query Rewriting vs. HyDE (Hypothetical Document Embeddings) over FAISS.
+
+2. Core Concept:
+   - Query-Document Asymmetry: Casual user questions ("server cpu looks bored") sit far from formal runbook text in vector space, causing missed hits or false abstentions under Day 6's 0.35 similarity guardrail.
+   - Query Rewriting: Uses a fast LLM (Gemini 3.5 Flash-Lite) to distill messy input into dense technical keywords before embedding.
+   - HyDE (Hypothetical Document Embeddings): Prompts the LLM to generate a plausible hypothetical runbook entry first, then embeds THAT document to search FAISS in doc-to-doc space. Even if specific facts are guessed, the vocabulary and structure align closely with real runbook chunks.
+
+3. What I Built:
+   - Built day-10/query_rewriting_hyde.py to benchmark all 3 strategies across 4 vague Slack-style incident reports against data/incident_runbook.md + day-05/runbook.faiss.
+   - Measured Top-1 Recall, Average Cosine Similarity, Day 6 Guardrail Pass Rate (>= 0.35), and real end-to-end latency overhead (ms).
+
+4. Key Takeaway:
+   - Query Rewriting & HyDE dramatically boost cosine confidence on vague queries, but add an extra LLM call before retrieval. In production, use them conditionally (e.g., trigger HyDE only as a fallback when Stage-1 top score < 0.35) to keep p50 latency fast!
+--------------------------------------------------
+DAY 11: Building a Stratified Golden Evaluation Dataset
+Date: 14-12-2026
+Folder: day-11/build_golden_dataset.py
+--------------------------------------------------
+1. Objective:
+   - Replace ad-hoc "vibe checking" with a reusable, schema-validated Golden Evaluation Dataset (data/golden_eval_dataset.json) covering every retrieval and generation failure mode across data/incident_runbook.md.
+
+2. Core Concept:
+   - Good RAG evaluation starts with stratified test cases, not just easy happy-path queries.
+   - Included 6 balanced slices (24 cases total): direct_symptom, exact_error_code, vague_paraphrase, negation_trap, remediation_fact, and out_of_scope (adversarial/unanswerable queries).
+   - Every record is validated with Pydantic (EvalCase + cross-field @model_validator) and checked against real incident IDs in incident_runbook.md so broken labels can't silently corrupt eval scores.
+
+3. What I Built:
+   - Built day-11/build_golden_dataset.py to validate and export 24 structured Q&A + abstention test cases to data/golden_eval_dataset.json.
+   - Added a Rich audit dashboard verifying category balance, difficulty distribution, and full INC-101..INC-106 coverage.
+
+4. Key Takeaway:
+   - If you don't include hard negatives (negation traps) and unanswerable queries (out_of_scope) in your eval dataset, your RAG metrics will look artificially high in testing and still hallucinate in production.
