@@ -207,3 +207,24 @@ Folder: day-11/build_golden_dataset.py
 
 4. Key Takeaway:
    - If you don't include hard negatives (negation traps) and unanswerable queries (out_of_scope) in your eval dataset, your RAG metrics will look artificially high in testing and still hallucinate in production.
+--------------------------------------------------
+DAY 12: Automated RAG Evaluation & LLM-as-a-Judge
+Date: 15-12-2026
+Folder: day-12/automated_rag_eval.py
+--------------------------------------------------
+1. Objective:
+   - Run an automated evaluation suite across Day 11's 24-case Golden Dataset to quantitatively compare Week 1 (FAISS Only) vs. Week 2 (Hybrid RRF + Cross-Encoder Rerank) and score answer Faithfulness & Relevancy with LLM-as-a-Judge.
+
+2. Core Concept:
+   - Production RAG evaluation splits into two layers:
+     (1) Deterministic Retrieval & Guardrail Evals (Context Recall@1, Recall@2, MRR, Out-of-Scope Abstention) — fast, local, $0 cost, run on every code change.
+     (2) Generation Evals (Fact Recall + LLM-as-a-Judge Faithfulness & Answer Relevancy) — uses an LLM at temperature=0.0 constrained by a Pydantic schema (JudgeVerdict) to detect hallucinations against retrieved context.
+   - Slicing metrics by failure category exposes hidden regressions (e.g., exact error codes vs. negation traps vs. out-of-scope traps) that a single average hides.
+
+3. What I Built:
+   - Built day-12/automated_rag_eval.py (Ragas-style evaluator from scratch — zero heavy framework lock-in).
+   - Benchmarked Week 1 FAISS vs. Week 2 Hybrid+Reranker across all 24 golden cases and ran stratified LLM-as-a-Judge scoring with Gemini 3.5 Flash-Lite.
+   - Exported full metrics to day-12/eval_scorecard.json for Week 2 reporting.
+
+4. Key Takeaway:
+   - Never rely on a single global accuracy number or manual spot-checks. Separating deterministic retrieval metrics from LLM-as-a-Judge faithfulness makes RAG regressions immediately visible and cheap to test in CI.
