@@ -228,3 +228,43 @@ Folder: day-12/automated_rag_eval.py
 
 4. Key Takeaway:
    - Never rely on a single global accuracy number or manual spot-checks. Separating deterministic retrieval metrics from LLM-as-a-Judge faithfulness makes RAG regressions immediately visible and cheap to test in CI.
+--------------------------------------------------
+DAY 13: LLM Observability & Distributed Span Tracing
+Date: 16-12-2026
+Folder: day-13/llm_observability_tracer.py
+--------------------------------------------------
+1. Objective:
+   - Instrument the complete Week 2 RAG pipeline (BM25 + FAISS RRF -> Cross-Encoder Rerank -> Guardrail -> Gemini 3.5 Flash-Lite) with OpenTelemetry-style nested span tracing, waterfall latency profiling, and token/cost telemetry.
+
+2. Core Concept:
+   - Production LLM observability models every request as a Trace composed of nested Spans (trace_id, span_id, parent_id, start_ms, duration_ms, status, attributes).
+   - Measuring per-span latency exposes the real bottleneck: local Hybrid Search + Cross-Encoder reranking typically accounts for a small fraction of total latency, while external LLM generation dominates end-to-end p50/p95 time.
+   - Logging completed traces to structured JSONL (day-13/traces.jsonl) enables downstream dashboards (Arize Phoenix, Langfuse, LangSmith, Grafana Tempo) and regression alerts.
+
+3. What I Built:
+   - Built a reusable RAGTracer context manager from scratch with zero extra dependencies.
+   - Rendered side-by-side Rich Gantt waterfall timelines comparing a Full RAG trace vs. a Guardrail Short-Circuit trace.
+   - Logged token usage (from API usage_metadata with tiktoken fallback), estimated cost per query, and span attributes to day-13/traces.jsonl.
+
+4. Key Takeaway:
+   - Never optimize blind. Tracing proved two production truths immediately: (1) Cross-Encoder reranking overhead is tiny compared to LLM generation latency, and (2) pre-LLM abstention guardrails deliver massive latency and cost savings on out-of-scope queries.
+--------------------------------------------------
+DAY 14: Week 2 Capstone Audit, Scorecard & Week 3 Roadmap
+Date: 17-12-2026
+Folder: day-14/week2_capstone_audit.py
+--------------------------------------------------
+1. Objective:
+   - Consolidate all Week 2 upgrades (Hybrid Search, Cross-Encoder Reranking, HyDE, 24-Case Golden Dataset, Automated Evals, and Span Tracing) into a single automated capstone audit and upgrade the GitHub README.
+
+2. Core Concept:
+   - Moving from "demo RAG" to "production RAG" requires three tightly coupled pillars:
+     (1) Precision Retrieval (Hybrid RRF + Cross-Encoder Reranking + conditional HyDE fallback).
+     (2) Continuous Evaluation (stratified golden datasets + deterministic retrieval metrics + LLM-as-a-Judge).
+     (3) Observability (nested latency spans, token/cost telemetry, and guardrail short-circuit verification).
+
+3. What I Built:
+   - Built day-14/week2_capstone_audit.py to verify all Week 2 modules and dynamically aggregate Week 1 vs. Week 2 metrics from day-12/eval_scorecard.json and day-13/traces.jsonl.
+   - Added the Week 2 System Architecture diagram (day-14/week2_architecture.png) and Days 8–14 engineering log to the root README.md.
+
+4. Key Takeaway:
+   - Every architectural upgrade in Week 2 was justified with numbers rather than hype. With a reliable, evaluated, and traced RAG foundation in place, Week 3 shifts to Agentic AI (Function Calling, ReAct loops, safe tool guardrails, and MCP).

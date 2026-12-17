@@ -1,0 +1,123 @@
+{
+  "week1_faiss": {
+    "recall_at_1": 0.8,
+    "recall_at_2": 0.95,
+    "mrr": 0.875,
+    "oos_abstention": 1.0,
+    "overall_pass": 0.8333333333333334,
+    "per_cat": {
+      "direct_symptom": {
+        "ok": 4,
+        "total": 4
+      },
+      "exact_error_code": {
+        "ok": 3,
+        "total": 4
+      },
+      "vague_paraphrase": {
+        "ok": 3,
+        "total": 4
+      },
+      "negation_trap": {
+        "ok": 2,
+        "total": 4
+      },
+      "remediation_fact": {
+        "ok": 4,
+        "total": 4
+      },
+      "out_of_scope": {
+        "ok": 4,
+        "total": 4
+      }
+    }
+  },
+  "week2_hybrid_rerank": {
+    "recall_at_1": 0.75,
+    "recall_at_2": 0.8,
+    "mrr": 0.775,
+    "oos_abstention": 1.0,
+    "overall_pass": 0.7916666666666666,
+    "per_cat": {
+      "direct_symptom": {
+        "ok": 4,
+        "total": 4
+      },
+      "exact_error_code": {
+        "ok": 4,
+        "total": 4
+      },
+      "vague_paraphrase": {
+        "ok": 0,
+        "total": 4
+      },
+      "negation_trap": {
+        "ok": 3,
+        "total": 4
+      },
+      "remediation_fact": {
+        "ok": 4,
+        "total": 4
+      },
+      "out_of_scope": {
+        "ok": 4,
+        "total": 4
+      }
+    }
+  },
+  "llm_judge_summary": {
+    "avg_fact_recall": 0.833,
+    "avg_faithfulness": 1.0,
+    "avg_relevancy": 0.833
+  },
+  "llm_judge_cases": [
+    {
+      "id": "EVAL-01",
+      "category": "direct_symptom",
+      "fact_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevancy": 1.0,
+      "reason": "The AI answer accurately identifies the cause from the context and directly resolves the user query."
+    },
+    {
+      "id": "EVAL-05",
+      "category": "exact_error_code",
+      "fact_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevancy": 1.0,
+      "reason": "The AI answer accurately captures all factual details from the context regarding PG-53300 and fully resolves the query."
+    },
+    {
+      "id": "EVAL-09",
+      "category": "vague_paraphrase",
+      "fact_recall": 0.0,
+      "faithfulness": 1.0,
+      "relevancy": 0.0,
+      "reason": "False abstention on a valid runbook incident."
+    },
+    {
+      "id": "EVAL-13",
+      "category": "negation_trap",
+      "fact_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevancy": 1.0,
+      "reason": "The AI answer accurately captures the required database connection fix from the retrieved context to resolve the user query."
+    },
+    {
+      "id": "EVAL-17",
+      "category": "remediation_fact",
+      "fact_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevancy": 1.0,
+      "reason": "The AI answer accurately and directly provides the CLI command found in the context to resolve the user query."
+    },
+    {
+      "id": "EVAL-21",
+      "category": "out_of_scope",
+      "fact_recall": 1.0,
+      "faithfulness": 1.0,
+      "relevancy": 1.0,
+      "reason": "Blocked before LLM call (0 tokens spent)."
+    }
+  ]
+}
