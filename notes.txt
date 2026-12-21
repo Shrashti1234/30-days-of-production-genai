@@ -256,6 +256,7 @@ Folder: day-14/week2_capstone_audit.py
 1. Objective:
    - Consolidate all Week 2 upgrades (Hybrid Search, Cross-Encoder Reranking, HyDE, 24-Case Golden Dataset, Automated Evals, and Span Tracing) into a single automated capstone audit and upgrade the GitHub README.
 
+
 2. Core Concept:
    - Moving from "demo RAG" to "production RAG" requires three tightly coupled pillars:
      (1) Precision Retrieval (Hybrid RRF + Cross-Encoder Reranking + conditional HyDE fallback).
@@ -268,3 +269,26 @@ Folder: day-14/week2_capstone_audit.py
 
 4. Key Takeaway:
    - Every architectural upgrade in Week 2 was justified with numbers rather than hype. With a reliable, evaluated, and traced RAG foundation in place, Week 3 shifts to Agentic AI (Function Calling, ReAct loops, safe tool guardrails, and MCP).
+
+--------------------------------------------------
+DAY 15: Function / Tool Calling from Scratch
+Date: 21-12-2026
+Folder: day-15/tool_calling_from_scratch.py
+--------------------------------------------------
+1. Objective:
+   - Kick off Week 3 (AI Agents & MCP) by implementing the raw Function Calling protocol from scratch with Gemini 3.5 Flash-Lite—turning Week 2's Hybrid RAG retriever into a callable agent tool alongside live telemetry and deterministic math tools.
+
+2. Core Concept:
+   - LLMs do NOT execute code directly. Function calling is a structured 4-step protocol:
+     (1) Send explicit JSON schemas (FunctionDeclaration) describing each tool and its typed parameters.
+     (2) Model decides whether to answer directly OR emit structured FunctionCall objects with JSON args.
+     (3) Our Python runtime validates the tool against an explicit TOOL_REGISTRY allowlist, runs it locally, and wraps outputs in Part.from_function_response.
+     (4) Send tool results back so the LLM synthesizes a grounded final answer.
+   - Crucial production details: enforce a strict tool allowlist, cast numeric JSON args defensively, bound max_hops to prevent infinite loops, and test a "zero-tool" control query to confirm the agent doesn't over-call tools.
+
+3. What I Built:
+   - Built day-15/tool_calling_from_scratch.py with 3 tools: search_incident_runbook (Day 8 BM25 + FAISS RRF), check_service_metrics, and calculate_sla_impact.
+   - Verified 3 distinct behaviors: parallel multi-tool execution (metrics + RAG), deterministic math offloading, and zero-tool abstention on a conceptual query.
+
+4. Key Takeaway:
+   - Understanding manual tool dispatch demystifies every agent framework. Your RAG pipeline isn't separate from agents—in production, Hybrid RAG simply becomes one high-precision tool inside an agent's toolbox.
