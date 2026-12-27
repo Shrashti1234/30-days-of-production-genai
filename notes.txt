@@ -292,3 +292,25 @@ Folder: day-15/tool_calling_from_scratch.py
 
 4. Key Takeaway:
    - Understanding manual tool dispatch demystifies every agent framework. Your RAG pipeline isn't separate from agents—in production, Hybrid RAG simply becomes one high-precision tool inside an agent's toolbox.
+--------------------------------------------------
+DAY 16: ReAct Agent Loop (Reason -> Act -> Observe) in Plain Python
+Date: 27-12-2026
+Folder: day-16/react_agent_from_scratch.py
+--------------------------------------------------
+1. Objective:
+   - Implement a full multi-step ReAct (Reason -> Act -> Observe) agent loop from scratch without LangChain or LangGraph, capable of dynamic multi-hop investigation where each tool call depends on the previous observation.
+
+2. Core Concept:
+   - Single-turn function calling works when the user gives all parameters upfront, whereas a ReAct loop lets an agent discover missing facts across multiple turns by appending Thought -> Action -> Observation back into its scratchpad.
+   - Production upgrade over textbook ReAct: instead of brittle regex parsing over raw text ("Thought: ... Action: ..."), enforce a Pydantic ReActStep JSON schema via response_schema so every reasoning step and tool call parses deterministically.
+   - Essential agent guardrails:
+     (1) Hard max_steps budget cap to bound latency and API spend.
+     (2) Duplicate-call loop detector tracking (action, canonical_args) to prevent infinite retry loops.
+     (3) Self-healing JSON error feedback & honest termination when downstream tools return 503 errors.
+
+3. What I Built:
+   - Built day-16/react_agent_from_scratch.py wiring 4 local tools (list_firing_alerts, inspect_service_logs, Day 8 Hybrid RAG search_incident_runbook, and calculate_sla_impact).
+   - Verified Scenario 1 (4-hop autonomous triage: alert discovery -> log inspection -> Hybrid RAG runbook lookup [INC-102] -> deterministic SLA math) and Scenario 2 (graceful handling of a 503 unreachable service).
+
+4. Key Takeaway:
+   - An AI Agent is simply a bounded while-loop with structured state, tool dispatch, and strict stopping conditions. Enforcing ReAct with Pydantic + loop detection makes plain-Python agents transparent, debuggable, and safe.
