@@ -314,3 +314,24 @@ Folder: day-16/react_agent_from_scratch.py
 
 4. Key Takeaway:
    - An AI Agent is simply a bounded while-loop with structured state, tool dispatch, and strict stopping conditions. Enforcing ReAct with Pydantic + loop detection makes plain-Python agents transparent, debuggable, and safe.
+--------------------------------------------------
+DAY 17: Stateful Agent Graph (Conditional Edges, SQLite Checkpointing & HITL)
+Date: 29-12-2026
+Folder: day-17/stateful_agent_graph.py
+--------------------------------------------------
+1. Objective:
+   - Upgrade Day 16's linear ReAct loop into a Stateful Agent Graph (LangGraph architecture from scratch) supporting conditional branching, persistent thread memory via SQLite checkpointing, and Human-in-the-Loop (HITL) interrupts for high-risk production actions.
+
+2. Core Concept:
+   - Why Graphs beat simple loops in production:
+     (1) Explicit State Schema (AgentState) passed cleanly between deterministic Nodes.
+     (2) Conditional Edges route different intents (incident_fix vs. followup_memory vs. out_of_scope) and risk levels (LOW vs. HIGH) down predictable execution paths.
+     (3) Durable Checkpointing (SqliteCheckpointer keyed by thread_id) saves state after every node—enabling multi-turn conversation memory AND pause/resume workflows.
+     (4) Human-in-the-Loop (interrupt_before) halts the graph before executing destructive actions (e.g., terminating Postgres sessions) and resumes only after explicit human approval.
+
+3. What I Built:
+   - Built a reusable StateGraph engine + SqliteCheckpointer (day-17/agent_checkpoints.db) in day-17/stateful_agent_graph.py.
+   - Wired 6 nodes (triage_router, Day 8 Hybrid RAG retrieve_runbook, human_approval_gate, execute_and_respond, memory_reply_node, abstain_node) and tested 4 live transitions: HITL pause -> SQLite resume -> same-thread memory recall -> out-of-scope early exit.
+
+4. Key Takeaway:
+   - Libraries like LangGraph aren't magic—they are state machines with typed state, conditional routers, and durable checkpoints. Adding pause/resume and thread memory turns a toy script into a safe, auditable production agent.
