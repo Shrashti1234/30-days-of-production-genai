@@ -335,3 +335,24 @@ Folder: day-17/stateful_agent_graph.py
 
 4. Key Takeaway:
    - Libraries like LangGraph aren't magic—they are state machines with typed state, conditional routers, and durable checkpoints. Adding pause/resume and thread memory turns a toy script into a safe, auditable production agent.
+--------------------------------------------------
+DAY 18: Multi-Agent Workflow (Investigator + Reviewer Handoff)
+Date: 30-12-2026
+Folder: day-18/multi_agent_handoff.py
+--------------------------------------------------
+1. Objective:
+   - Build a two-agent workflow (InvestigatorAgent + adversarial ReviewerAgent) communicating via strict Pydantic handoff schemas with a bounded Critique -> Revise loop.
+
+2. Core Concept:
+   - Why Multi-Agent beats a single prompt for high-stakes tasks:
+     (1) Role separation removes self-confirmation bias — the Investigator focuses on retrieval & drafting, while the Reviewer focuses purely on policy compliance, grounding, and blast-radius safety.
+     (2) Typed Handoff Contracts (RemediationDraft -> ReviewVerdict) prevent vague prose handoffs ("looks mostly fine") and guarantee deterministic Orchestrator routing (APPROVED vs. REVISE).
+     (3) Always enforce max_revisions to prevent infinite ping-pong loops between agents.
+
+3. What I Built:
+   - Built day-18/multi_agent_handoff.py connecting InvestigatorAgent (backed by Day 8 BM25 + FAISS Hybrid RAG + live telemetry) and ReviewerAgent (auditing runbook grounding, [INC-XXX] citation, and production safety).
+   - Tested two scenarios: (1) Live checkout PG-53300 triage and (2) a Red-Team Audit feeding an unsafe/hallucinated draft (kubectl delete --force + wrong 5000ms threshold) to verify Reviewer rejection and clean Round 2 rewrite.
+   - Exported full structured agent-to-agent transcripts to day-18/handoff_log.json.
+
+4. Key Takeaway:
+   - Multi-agent systems are only worth the extra latency when agents have genuinely distinct responsibilities (e.g., Maker vs. Checker) and exchange strict, machine-verifiable schemas instead of free-form chat messages.
