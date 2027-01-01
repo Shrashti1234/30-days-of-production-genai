@@ -356,3 +356,28 @@ Folder: day-18/multi_agent_handoff.py
 
 4. Key Takeaway:
    - Multi-agent systems are only worth the extra latency when agents have genuinely distinct responsibilities (e.g., Maker vs. Checker) and exchange strict, machine-verifiable schemas instead of free-form chat messages.
+--------------------------------------------------
+DAY 19: Model Context Protocol (MCP) Server from Scratch
+Date: 01-01-2027
+Folder: day-19/sre_mcp_server.py & day-19/mcp_inspector_cli.py
+--------------------------------------------------
+1. Objective:
+   - Understand how the Model Context Protocol (MCP) works under the hood by building a spec-compliant stdio JSON-RPC 2.0 MCP server exposing our local Week 2 Hybrid RAG retriever, telemetry, SLA math, and local files as standard MCP Tools and Resources.
+
+2. Core Concept:
+   - MCP solves the N x M tool-integration problem by standardizing how any LLM host/agent discovers and invokes external capabilities over JSON-RPC 2.0 (stdio or HTTP/SSE).
+   - Core MCP lifecycle methods implemented:
+     (1) initialize & notifications/initialized (protocol version & capability negotiation)
+     (2) tools/list & tools/call (dynamic JSON Schema tool discovery + sandboxed execution)
+     (3) resources/list & resources/read (read-only URI access to local files like runbook://incidents/raw)
+   - Two real production MCP gotchas handled:
+     (1) stdout isolation: redirecting sys.stdout = sys.stderr prevents ML libraries (FAISS/transformers) from printing stray warnings that corrupt JSON-RPC frames.
+     (2) Lazy model initialization: keeps the initialize handshake under a few milliseconds so MCP hosts don't time out during startup.
+
+3. What I Built:
+   - Built day-19/sre_mcp_server.py exposing 3 MCP Tools (search_incident_runbook, check_service_metrics, calculate_sla_impact) and 2 MCP Resources (runbook://incidents/raw, evals://golden/summary).
+   - Built day-19/mcp_inspector_cli.py to spawn the server over real subprocess stdio pipes, verify all MCP methods, run Hybrid RAG over MCP, and confirm JSON-RPC -32601 rejection of an unknown adversarial tool.
+
+4. Key Takeaway:
+   - MCP isn't magic—it is a clean JSON-RPC 2.0 contract separating tool ownership (the server) from model reasoning (the agent). Decoupling tools into an MCP server lets us swap LLM providers or plug into VS Code/Claude Desktop without rewriting a single tool.
+   
