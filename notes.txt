@@ -380,4 +380,5 @@ Folder: day-19/sre_mcp_server.py & day-19/mcp_inspector_cli.py
 
 4. Key Takeaway:
    - MCP isn't magic—it is a clean JSON-RPC 2.0 contract separating tool ownership (the server) from model reasoning (the agent). Decoupling tools into an MCP server lets us swap LLM providers or plug into VS Code/Claude Desktop without rewriting a single tool.
-   
+
+
